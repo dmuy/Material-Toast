@@ -1,11 +1,9 @@
 module.exports = {
     plugins: [
         require('cssnano')({
-            preset: ['default', {
-                discardComments: {
-                    removeAll: true
-                }
-            }]
+            options: {
+                discardComments: { removeAll: true }
+            }
         })
     ]
 }

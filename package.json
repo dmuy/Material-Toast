@@ -1,13 +1,17 @@
 {
     "name": "@dmuy/toast",
-    "version": "2.0.4",
-    "description": "A simple plugin to display a material concept toast or alert message.",
+    "version": "3.0.0",
+    "description": "Material Design 3 toast (snackbar) plugin for alert messages, with optional actions.",
     "keywords": [
         "material-toast",
+        "snackbar",
+        "material-design",
         "alert-message",
         "toast-message",
         "toast-plugin",
-        "alert-plugin"
+        "alert-plugin",
+        "typescript",
+        "vue"
     ],
     "license": "MIT",
     "author": {
@@ -16,33 +20,93 @@
     },
     "repository": "git://github.com/dmuy/Material-Toast.git",
     "homepage": "https://dmuy.github.io/Material-Toast/",
+    "bugs": "https://github.com/dmuy/Material-Toast/issues",
     "main": "dist/mdtoast.js",
+    "module": "dist/mdtoast.mjs",
+    "unpkg": "dist/mdtoast.min.js",
+    "jsdelivr": "dist/mdtoast.min.js",
+    "types": "dist/types/mdtoast.d.ts",
+    "exports": {
+        ".": {
+            "import": {
+                "types": "./dist/types/mdtoast.d.ts",
+                "default": "./dist/mdtoast.mjs"
+            },
+            "require": {
+                "types": "./dist/mdtoast.d.cts",
+                "default": "./dist/mdtoast.js"
+            }
+        },
+        "./vue-toast": {
+            "types": "./dist/types/vue-toast.d.ts",
+            "import": "./vue-toast.js"
+        },
+        "./vue-toast.js": {
+            "types": "./dist/types/vue-toast.d.ts",
+            "import": "./vue-toast.js"
+        },
+        "./vue3-toast": {
+            "types": "./dist/types/vue3-toast.d.ts",
+            "import": "./vue3-toast.js"
+        },
+        "./vue3-toast.js": {
+            "types": "./dist/types/vue3-toast.d.ts",
+            "import": "./vue3-toast.js"
+        },
+        "./dist/*": "./dist/*",
+        "./package.json": "./package.json"
+    },
+    "sideEffects": [
+        "*.css",
+        "./vue-toast.js",
+        "./vue3-toast.js"
+    ],
     "files": [
         "dist",
         "vue-toast.js",
-        "vue3-toast.js"
+        "vue-toast.d.ts",
+        "vue3-toast.js",
+        "vue3-toast.d.ts"
     ],
     "scripts": {
-        "build": "npm run compile && npm run minify",
-        "compile": "rollup --config rollup.config.mjs && npm run compile-css",
-        "compile-css": "node-sass -x --output-style=expanded src/mdtoast.scss -o=dist && postcss --no-map -u autoprefixer -r dist/mdtoast.css",
-        "minify": "uglifyjs dist/mdtoast.js -c -m -o dist/mdtoast.min.js && npm run minify-css",
-        "minify-css": "postcss dist/mdtoast.css --no-map -o dist/mdtoast.min.css --config postcss.config.js"
+        "build": "npm run clean && npm run build:js && npm run build:types && npm run build:css",
+        "clean": "node -e \"for (const f of require('fs').readdirSync('dist')) if (/\\.m?js$/.test(f) || f === 'types' || f === 'chunks') require('fs').rmSync('dist/' + f, { recursive: true })\"",
+        "build:js": "rollup --config rollup.config.mjs",
+        "build:types": "tsc -p tsconfig.build.json && node scripts/finalize-types.mjs",
+        "build:css": "npm run compile-css && npm run minify-css",
+        "compile-css": "sass --no-source-map --style=expanded src/mdtoast.scss dist/mdtoast.css && postcss --no-map -u autoprefixer -r dist/mdtoast.css",
+        "minify-css": "postcss dist/mdtoast.css --no-map -o dist/mdtoast.min.css --config postcss.config.js",
+        "typecheck": "tsc --noEmit",
+        "test": "vitest run",
+        "prepublishOnly": "npm run typecheck && npm test && npm run build"
+    },
+    "browserslist": [
+        "> 0.5%",
+        "last 2 versions",
+        "Firefox ESR",
+        "not dead"
+    ],
+    "peerDependencies": {
+        "vue": "^2.6.0 || ^3.0.0"
+    },
+    "peerDependenciesMeta": {
+        "vue": {
+            "optional": true
+        }
     },
     "devDependencies": {
-        "@babel/core": "^7.21.4",
-        "@babel/preset-env": "^7.21.4",
-        "@rollup/plugin-babel": "^6.0.3",
-        "@rollup/plugin-commonjs": "^24.1.0",
-        "@rollup/plugin-node-resolve": "^15.0.2",
-        "autoprefixer": "^10.4.14",
-        "core-js": "^3.30.1",
-        "cssnano": "^6.0.0",
-        "node-sass": "^8.0.0",
-        "postcss": "^8.4.21",
-        "postcss-cli": "^10.1.0",
-        "rollup": "^3.20.2",
-        "uglify-js": "^3.17.4"
-    },
-    "dependencies": {}
+        "@rollup/plugin-terser": "^1.1.0",
+        "autoprefixer": "^10.7.1",
+        "cssnano": "^10.1.1",
+        "esbuild": "^0.28.2",
+        "jsdom": "^31.1.0",
+        "postcss": "^8.5.34",
+        "postcss-cli": "^12.0.0",
+        "rollup": "^4.70.2",
+        "rollup-plugin-esbuild": "^6.2.1",
+        "sass": "^1.109.0",
+        "typescript": "^7.0.2",
+        "vitest": "^5.1.2",
+        "vue": "^3.5.47"
+    }
 }
