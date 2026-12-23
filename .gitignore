@@ -38,3 +38,6 @@ sw.*
 
 # Vim swap files
 *.swp
+
+# Impeccable design hook config
+.impeccable/
